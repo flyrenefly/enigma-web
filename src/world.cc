@@ -24,6 +24,7 @@
 #include "laser.hh"
 #include "lua.hh"
 #include "main.hh"
+#include "Inventory.hh"
 #include "player.hh"
 #include "server.hh"
 #include "SoundEffectManager.hh"
@@ -2620,6 +2621,22 @@ void ExportWorldJson(std::ostream &os) {
         for (const char *key : {"anchor1", "anchor2", "strength", "length", "threshold", "min", "max"})
             os << ",\"" << key << "\":\"" << JsonEscape(rb->getAttr(key).exportString()) << "\"";
         os << "}";
+    }
+    // Player inventories after loading: actors pick up the items they are created on
+    // (Actor::on_creation → move → PickupItem), which are then no longer on the grid.
+    // Each starts with the extra lives of player::NewGame.
+    os << "],\"inventories\":[";
+    for (int iplayer = 0; iplayer < 2; ++iplayer) {
+        if (iplayer)
+            os << ",";
+        os << "[";
+        Inventory *inv = player::GetInventory(iplayer);
+        for (size_t i = 0; inv != nullptr && i < inv->size(); ++i) {
+            if (i)
+                os << ",";
+            JsonObject(os, inv->get_item(i));
+        }
+        os << "]";
     }
     os << "]}";
 }
