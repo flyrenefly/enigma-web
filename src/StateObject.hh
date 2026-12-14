@@ -81,6 +81,9 @@ namespace enigma {
          * "setState()". New state values are checked against min and max.
          */
         void setAttr(const std::string &key, const Value &val) override;
+
+        /** The internal state as stored: the level export tells a running animation from a finished one. */
+        int internalState() const { return state; }
         
     protected:
         /**

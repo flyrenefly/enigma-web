@@ -29,6 +29,7 @@
 #include "server.hh"
 #include "SoundEffectManager.hh"
 #include "SoundEngine.hh"
+#include "StateObject.hh"
 #include "stones/OxydStone.hh"
 #include "world_internal.hh"
 #include "WorldProxy.hh"
@@ -2577,6 +2578,11 @@ static void JsonObject(std::ostream &os, const Object *o) {
     // Who steers an actor (bit 1 = YIN, 2 = YANG, 0 = nobody) is a member, not an attribute.
     if (const Actor *ac = dynamic_cast<const Actor *>(o))
         os << ",\"$controllers\":\"" << ac->getControllers() << "\"";
+    // Doors and bridges report the state their running animation starts from; $settled is the one it
+    // ends in. Both count CLOSED, OPEN, CLOSING, OPENING.
+    if (o->getClass() == "st_door" || o->getClass() == "fl_bridge")
+        if (const StateObject *so = dynamic_cast<const StateObject *>(o))
+            os << ",\"$settled\":\"" << (so->internalState() % 2) << "\"";
     // Horse actors keep destination, strength, steady, loop and destidx outside the attribute map.
     if (o->getClass() == "ac_horse") {
         for (const char *k : {"destination", "strength", "steady", "loop", "destidx"})
