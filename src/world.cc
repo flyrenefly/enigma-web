@@ -2574,6 +2574,9 @@ static void JsonObject(std::ostream &os, const Object *o) {
             if (Value fl = o->getAttr("flavor"))
                 os << ",\"$flavor\":\"" << JsonEscape(fl.exportString()) << "\"";
     }
+    // Who steers an actor (bit 1 = YIN, 2 = YANG, 0 = nobody) is a member, not an attribute.
+    if (const Actor *ac = dynamic_cast<const Actor *>(o))
+        os << ",\"$controllers\":\"" << ac->getControllers() << "\"";
     // Horse actors keep destination, strength, steady, loop and destidx outside the attribute map.
     if (o->getClass() == "ac_horse") {
         for (const char *k : {"destination", "strength", "steady", "loop", "destidx"})
