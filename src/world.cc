@@ -2570,6 +2570,11 @@ static void JsonObject(std::ostream &os, const Object *o) {
             if (Value mv = o->getAttr("movable"))
                 if (mv.toBool())
                     os << ",\"$movable\":\"true\"";
+        // transparent=true on mirrors sets OBJBIT_PANE only
+        if (o->getClass() == "st_mirror" && o->get_attribs().find("transparent") == o->get_attribs().end())
+            if (Value tr = o->getAttr("transparent"))
+                if (tr.toBool())
+                    os << ",\"$transparent\":\"true\"";
         // e.g. passage stones keep their flavor in the object flags
         if (o->get_attribs().find("flavor") == o->get_attribs().end())
             if (Value fl = o->getAttr("flavor"))
